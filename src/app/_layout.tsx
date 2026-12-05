@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { BoardBaseProvider } from "@/context/BoardBaseContext"; // added in the hand-over section
+import { colors } from "@/theme/theme";
 
 function RootNavigator() {
   const { session, isLoading } = useAuth();
@@ -9,15 +10,16 @@ function RootNavigator() {
   // Loading state, so the sign-in screen never flashes on launch
   if (isLoading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F4F1EA" }}>
-        <ActivityIndicator size="large" color="#1E5B47" />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.table }}>
+        <ActivityIndicator size="large" color={colors.felt} />
       </View>
     );
   }
 
   const signedIn = !!session;
   return (
-    <Stack>
+    // Kevin: headers off, every screen draws its own title and back link from the Figma design
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="gameDetail/[id]" />
