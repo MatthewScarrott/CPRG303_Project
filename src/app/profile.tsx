@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/context/AuthContext";
 import { useBoardBase } from "@/context/BoardBaseContext";
+import ProfileNameForm from "@/components/ProfileNameForm";
 import { BackLink, Button, ErrorBanner, Screen, ScreenHeader, Section, styles as ui } from "@/components/ui";
 import { colors, type } from "@/theme/theme";
 
@@ -47,6 +48,10 @@ const Profile = () => {
             <Text style={type.caption}>Your shelf, scores and feedback are saved to this account.</Text>
           </View>
         </View>
+      </Section>
+
+      <Section label="Display name">
+        <ProfileNameForm />
       </Section>
 
       <Section label="Your activity">
