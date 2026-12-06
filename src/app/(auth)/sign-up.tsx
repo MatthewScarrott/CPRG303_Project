@@ -27,7 +27,7 @@ const SignUp = () => {
     defaultValues: { email: "", password: "", confirmPassword: "" },
     mode: "onTouched",
   });
-  const { isValid, isSubmitting, isDirty } = formState;
+  const { isValid, isSubmitting } = formState;
 
   // The "don't match" message sits on Confirm password, so re-check it when the first password changes
   const password = watch("password");
@@ -105,7 +105,7 @@ const SignUp = () => {
         {error ? <ErrorBanner message={error} /> : null}
 
         <Button title="Create Account" onPress={handleSubmit(onSubmit)} disabled={!isValid} loading={isSubmitting} />
-        <SubmitHint show={!isValid && isDirty} />
+        <SubmitHint show={!isValid} text="Fill in every field to create your account." />
       </View>
 
       <View style={styles.switchRow}>

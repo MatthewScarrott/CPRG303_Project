@@ -29,7 +29,7 @@ const FeedbackForm = () => {
     mode: "onTouched", // a message appears once the user leaves the field, then updates as they type
   });
   const { control, handleSubmit, reset, formState } = form;
-  const { isValid, isSubmitting, isSubmitted } = formState;
+  const { isValid, isSubmitting } = formState;
 
   const userId = session?.user.id ?? null;
   const draft = useFormDraft({
@@ -114,7 +114,12 @@ const FeedbackForm = () => {
         disabled={!isValid || !draft.ready}
         loading={isSubmitting}
       />
-      <SubmitHint show={!isValid && (isSubmitted || formState.isDirty)} text="Write a message to enable Submit." />
+      {/* Shown whenever Submit is disabled, not only after a change: "Game Suggestion" is already
+          selected when the form opens, so choosing it doesn't count as a change */}
+      <SubmitHint
+        show={!isValid && draft.ready && !sent}
+        text={`Write a message of at least ${LIMITS.feedbackMin} characters to enable Submit.`}
+      />
     </View>
   );
 };

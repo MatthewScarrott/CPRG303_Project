@@ -82,7 +82,7 @@ const RecordSessionForm = ({ game, theme }: FormProps) => {
     mode: "onTouched",
   });
   const { control, handleSubmit, reset, setValue, watch, trigger, getFieldState, formState } = form;
-  const { isValid, isSubmitting, isSubmitted, isDirty } = formState;
+  const { isValid, isSubmitting, isSubmitted } = formState;
   const { fields, append, remove } = useFieldArray({ control, name: "players" });
 
   const userId = session?.user.id ?? null;
@@ -324,7 +324,7 @@ const RecordSessionForm = ({ game, theme }: FormProps) => {
       {saveError ? <ErrorBanner message={saveError} /> : null}
       {draft.draftError ? <ErrorBanner message={draft.draftError} /> : null}
       <SubmitHint
-        show={!isValid && (isDirty || isSubmitted)}
+        show={!isValid && draft.ready}
         text="Fill in every player's name and score and tick a winner to enable Save."
       />
     </Screen>

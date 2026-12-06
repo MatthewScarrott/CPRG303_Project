@@ -22,7 +22,7 @@ const SignIn = () => {
     defaultValues: { email: "", password: "" },
     mode: "onTouched",
   });
-  const { isValid, isSubmitting, isDirty } = formState;
+  const { isValid, isSubmitting } = formState;
 
   const onSubmit = async ({ email, password }: SignInValues) => {
     try {
@@ -69,7 +69,7 @@ const SignIn = () => {
         {error ? <ErrorBanner message={error} /> : null}
 
         <Button title="Sign In" onPress={handleSubmit(onSubmit)} disabled={!isValid} loading={isSubmitting} />
-        <SubmitHint show={!isValid && isDirty} text="Enter your email and password to sign in." />
+        <SubmitHint show={!isValid} text="Enter your email and password to sign in." />
       </View>
 
       <View style={styles.switchRow}>
