@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useBoardBase } from "@/context/BoardBaseContext";
+import FeedbackForm from "@/components/FeedbackForm";
 import { EmptyState, ErrorBanner, Loading, Pill, Screen, ScreenHeader, Section, styles as ui } from "@/components/ui";
 import { longDate } from "@/lib/sessionStats";
 import { colors, space, type } from "@/theme/theme";
@@ -23,6 +24,9 @@ const Feedback = () => {
           key={f.id}
           onPress={() => openFeedback(f.id)}
           style={({ pressed }) => [ui.card, styles.pastCard, pressed && ui.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={`${f.category}, sent ${longDate(f.submittedAt)}: ${f.message}`}
+          accessibilityHint="Opens the full submission"
         >
           <View style={[ui.rowBetween, styles.pastTop]}>
             <Pill label={f.category} />
@@ -53,10 +57,7 @@ const Feedback = () => {
     <Screen withTabBar>
       <ScreenHeader title="Feedback" />
 
-      {/* HARDY: the feedback form card goes here (Figma "Feedback submission form card").
-          Card style: [ui.card, { padding: 16, gap: 12 }]. Use ui.input for the Message box,
-          ui.inputError for the red border, <Chip compact /> for categories and <Button /> for Submit.
-          Send it with submitFeedback({ category, message }) from useBoardBase(). */}
+      <FeedbackForm />
 
       <Section label="Past submissions">
         {loadError ? <ErrorBanner message={loadError} onRetry={refresh} /> : null}

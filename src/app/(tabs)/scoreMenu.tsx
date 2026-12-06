@@ -4,8 +4,18 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useBoardBase } from "@/context/BoardBaseContext";
 import { DateBlock, EmptyState, ErrorBanner, Loading, Screen, ScreenHeader, styles as ui } from "@/components/ui";
-import { dayOfMonth, monthAbbr, sortNewestFirst, winnerText } from "@/lib/sessionStats";
+import { dayOfMonth, longDate, monthAbbr, sortNewestFirst, winners, winnerText } from "@/lib/sessionStats";
 import { colors, space, type } from "@/theme/theme";
+import type { GameSession } from "@/types";
+
+// "Catan, Dec 5, 2026, winner Maya with 10 points, 3 players" (no "·" or "pts" read aloud)
+const sessionLabel = (s: GameSession) => {
+  const w = winners(s);
+  const result = w.length === 0
+    ? "no winner marked"
+    : `winner ${w.map((p) => p.playerName).join(" and ")} with ${w[0].score} points`;
+  return `${s.gameTitle}, ${longDate(s.playedOn)}, ${result}, ${s.playerCount} players`;
+};
 
 const Scores = () => {
   const { sessions, isInitializing, loadError, refresh } = useBoardBase();
@@ -22,6 +32,9 @@ const Scores = () => {
           key={s.id}
           onPress={() => openSession(s.id)}
           style={({ pressed }) => [ui.card, styles.row, pressed && ui.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={sessionLabel(s)}
+          accessibilityHint="Opens the session"
         >
           <DateBlock month={monthAbbr(s.playedOn)} day={dayOfMonth(s.playedOn)} />
           <View style={styles.rowText}>

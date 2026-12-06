@@ -4,16 +4,16 @@ import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useBoardBase } from "@/context/BoardBaseContext";
 import { BackLink, EmptyState, ErrorBanner, Loading, Pill, Screen, Section, styles as ui } from "@/components/ui";
+import { photoExists } from "@/lib/photos";
 import { fullDate, ranked } from "@/lib/sessionStats";
 import { colors, gameTheme, radius, type } from "@/theme/theme";
 
 const ScoreDetail = () => {
-  // `from` is set when arriving straight after Record Session, so the back link names the game
-  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { sessions, isInitializing, loadError, refresh } = useBoardBase();
   const session = sessions.find((s) => s.id === id);
   const theme = gameTheme(session?.gameTitle);
-  const back = <BackLink label={from ?? "Scores"} color={theme.accent} />;
+  const back = <BackLink label="Scores" color={theme.accent} />;
 
   if (!session) {
     let state = <EmptyState icon={<Ionicons name="trophy-outline" size={28} color={colors.felt} />} title="Session not found" />;
@@ -31,6 +31,9 @@ const ScoreDetail = () => {
   }
 
   const rows = ranked(session);
+  // Photos stay on the phone that took them (Phase 2 storage plan), so after signing in on
+  // another phone, or reinstalling, the saved path may point at a file that isn't here
+  const photoHere = !!session.photoUri && photoExists(session.photoUri);
 
   return (
     <Screen>
@@ -43,17 +46,19 @@ const ScoreDetail = () => {
       </View>
 
       <Section label="Board photo">
-        {session.photoUri ? (
-          // The tint shows through if the photo file is missing, like the lab's grey box
+        {photoHere && session.photoUri ? (
           <Image
             source={{ uri: session.photoUri }}
             style={[styles.photo, { backgroundColor: theme.tint }]}
             resizeMode="cover"
+            accessibilityLabel={`Board photo from ${session.gameTitle} on ${fullDate(session.playedOn)}`}
           />
         ) : (
           <View style={styles.noPhoto}>
             <Ionicons name="camera-outline" size={24} color={colors.slate} />
-            <Text style={[type.bodyStrong, { color: colors.slate }]}>No board photo saved</Text>
+            <Text style={[type.bodyStrong, styles.noPhotoText]}>
+              {session.photoUri ? "This photo is saved on another phone" : "No board photo saved"}
+            </Text>
           </View>
         )}
       </Section>
@@ -115,6 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
+  noPhotoText: { color: colors.slate, textAlign: "center", paddingHorizontal: 16 },
   results: { paddingHorizontal: 14 },
   resultRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 },
   rank: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
