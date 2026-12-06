@@ -93,7 +93,14 @@ const GameDetail = () => {
           <MetaPills game={game} accent={theme.accent} onTint />
         </View>
         {onShelf ? (
-          <Pressable onPress={toggleStar} disabled={busy} style={ui.iconButton}>
+          <Pressable
+            onPress={toggleStar}
+            disabled={busy}
+            style={ui.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel={fav ? `Remove ${game.title} from favourites` : `Add ${game.title} to favourites`}
+            accessibilityState={{ disabled: busy }}
+          >
             <Ionicons name={fav ? "star" : "star-outline"} size={24} color={fav ? colors.gold : colors.slate} />
           </Pressable>
         ) : null}

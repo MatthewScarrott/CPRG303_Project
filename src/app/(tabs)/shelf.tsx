@@ -83,6 +83,9 @@ const Shelf = () => {
                 key={g.id}
                 onPress={() => openGame(g.id)}
                 style={({ pressed }) => [ui.card, styles.favouriteCard, pressed && ui.pressed]}
+                accessibilityRole="button"
+                accessibilityLabel={`${g.title}, favourite`}
+                accessibilityHint="Opens the game"
               >
                 <View style={ui.rowBetween}>
                   <GameArt title={g.title} />
@@ -110,8 +113,15 @@ const Shelf = () => {
                   key={g.id}
                   game={g}
                   onPress={() => openGame(g.id)}
+                  onShelf
+                  favourite={fav}
                   trailing={
-                    <Pressable onPress={() => onStar(g.id)} style={ui.iconButton}>
+                    <Pressable
+                      onPress={() => onStar(g.id)}
+                      style={ui.iconButton}
+                      accessibilityRole="button"
+                      accessibilityLabel={fav ? `Remove ${g.title} from favourites` : `Add ${g.title} to favourites`}
+                    >
                       <Ionicons name={fav ? "star" : "star-outline"} size={24} color={fav ? colors.gold : colors.slate} />
                     </Pressable>
                   }

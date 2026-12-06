@@ -134,7 +134,11 @@ const Statistics = () => {
               <Text style={type.bodyStrong}>Winning score by session</Text>
               {gameSessions.length > MAX_BARS ? <Text style={type.caption}>Last {MAX_BARS} sessions</Text> : null}
             </View>
-            <View style={styles.bars}>
+            <View
+              style={styles.bars}
+              accessible
+              accessibilityLabel={`Winning score by session: ${bars.map((b) => `${b.label}, ${b.value} points`).join("; ")}`}
+            >
               {bars.map((b) => (
                 <View key={b.id} style={styles.barColumn}>
                   <Text style={type.captionStrong}>{b.value}</Text>
@@ -145,7 +149,11 @@ const Statistics = () => {
             </View>
           </View>
 
-          <View style={[ui.card, styles.winsCard]}>
+          <View
+            style={[ui.card, styles.winsCard]}
+            accessible
+            accessibilityLabel={`Wins by player: ${wins.map((w) => `${w.name}, ${w.wins} ${w.wins === 1 ? "win" : "wins"}`).join("; ")}`}
+          >
             <Text style={type.bodyStrong}>Wins by player</Text>
             {wins.map((w) => (
               <View key={w.name} style={styles.winRow}>

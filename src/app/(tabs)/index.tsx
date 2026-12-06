@@ -19,7 +19,12 @@ const Library = () => {
   };
 
   const profileButton = (
-    <Pressable onPress={() => router.push("/profile")} style={styles.profileButton}>
+    <Pressable
+      onPress={() => router.push("/profile")}
+      style={styles.profileButton}
+      accessibilityRole="button"
+      accessibilityLabel="Profile"
+    >
       <Ionicons name="person-outline" size={24} color={colors.felt} />
     </Pressable>
   );
@@ -31,6 +36,7 @@ const Library = () => {
           key={g.id}
           game={g}
           onPress={() => openGame(g.id)}
+          onShelf={shelfGameIds.includes(g.id)}
           trailing={
             shelfGameIds.includes(g.id) ? (
               <View style={ui.iconButton}>

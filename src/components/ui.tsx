@@ -69,7 +69,13 @@ type BackLinkProps = {
 // "‹ Library" link at the top of detail screens
 export const BackLink = ({ label, color = colors.felt }: BackLinkProps) => {
   return (
-    <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backLink}>
+    <Pressable
+      onPress={() => router.back()}
+      hitSlop={8}
+      style={styles.backLink}
+      accessibilityRole="button"
+      accessibilityLabel={`Back to ${label}`}
+    >
       <Ionicons name="chevron-back" size={20} color={color} />
       <Text style={[type.bodyStrong, { color }]}>{label}</Text>
     </Pressable>
@@ -118,6 +124,9 @@ export const Button = ({
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={({ pressed }) => [
         styles.button,
         primary ? { backgroundColor: disabled ? colors.disabled : accent } : styles.buttonSecondary,
@@ -150,6 +159,9 @@ export const Chip = ({ label, selected, onPress, compact = false }: ChipProps) =
     <Pressable
       onPress={onPress}
       style={[styles.chip, compact && styles.chipCompact, selected && styles.chipSelected]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
     >
       <Text
         style={[compact ? type.captionStrong : type.label, { color: selected ? colors.onAccent : colors.ink }]}
@@ -222,12 +234,30 @@ type GameRowProps = {
   game: Game;
   onPress: () => void;
   trailing?: ReactNode;
+  onShelf?: boolean;
+  favourite?: boolean;
+};
+
+// The spoken label from the Phase 2 accessibility plan (B.2):
+// "Catan, on your shelf, 3 to 4 players, 60 to 120 minutes"
+export const gameRowLabel = (game: Game, onShelf = false, favourite = false) => {
+  const players = game.minPlayers === game.maxPlayers
+    ? `${game.minPlayers} players`
+    : `${game.minPlayers} to ${game.maxPlayers} players`;
+  const status = [favourite ? "favourite" : null, onShelf ? "on your shelf" : null].filter(Boolean);
+  return [game.title, ...status, players, playTimeLabel(game)].join(", ");
 };
 
 // One game in a list (Library and Shelf). `trailing` is the shelf marker or favourite star.
-export const GameRow = ({ game, onPress, trailing }: GameRowProps) => {
+export const GameRow = ({ game, onPress, trailing, onShelf = false, favourite = false }: GameRowProps) => {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, styles.gameRow, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, styles.gameRow, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={gameRowLabel(game, onShelf, favourite)}
+      accessibilityHint="Opens the game"
+    >
       <GameArt title={game.title} />
       <View style={styles.gameRowText}>
         <Text style={type.bodyStrong} numberOfLines={1}>{game.title}</Text>
@@ -280,10 +310,10 @@ type ErrorBannerProps = {
 // Shows error.message from a failed load or save, with an optional retry
 export const ErrorBanner = ({ message, onRetry }: ErrorBannerProps) => {
   return (
-    <View style={styles.errorBanner}>
+    <View style={styles.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Text style={[type.body, styles.errorText]}>{message}</Text>
       {onRetry ? (
-        <Pressable onPress={onRetry} hitSlop={12}>
+        <Pressable onPress={onRetry} hitSlop={12} accessibilityRole="button" accessibilityLabel="Retry">
           <Text style={[type.bodyStrong, { color: colors.error }]}>Retry</Text>
         </Pressable>
       ) : null}
